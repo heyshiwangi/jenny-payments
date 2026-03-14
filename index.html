@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JENNY — AI Payment Agent</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#f7f6f2;--white:#fff;--black:#111110;--gray-1:#f0efe9;--gray-2:#e2e1da;--gray-3:#b8b6ac;--gray-4:#8a8880;--gray-5:#555450;
+  --border:1px solid #dddbd2;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--shadow-md:0 4px 14px rgba(0,0,0,.09);
+  --bk:#f8c914;--bk-dk:#1a1a0a;--green:#0c831f;--green-light:#e8f5e9;--red:#d32f2f;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--black);font-family:'Space Mono',monospace;font-size:12px;line-height:1.6;}
+
+/* TICKER */
+.ticker-wrap{background:var(--black);color:#fff;padding:7px 0;overflow:hidden;}
+.ticker-inner{display:flex;gap:60px;animation:tick 30s linear infinite;white-space:nowrap;width:max-content;}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ticker-item{font-size:10px;letter-spacing:.15em;text-transform:uppercase;display:flex;align-items:center;gap:10px;}
+.ticker-item::before{content:'◆';font-size:6px;color:var(--gray-3);}
+
+/* NAV */
+nav{background:var(--white);border-bottom:var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:20px;font-style:italic;padding:14px 0;}
+.nav-logo span{font-family:'Space Mono',monospace;font-size:9px;font-style:normal;color:var(--gray-4);margin-left:8px;vertical-align:middle;letter-spacing:.15em;text-transform:uppercase;}
+.nav-tabs{display:flex;height:100%;}
+.nav-tab{padding:20px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;background:transparent;color:var(--gray-4);border:none;border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-1px;}
+.nav-tab:hover{color:var(--black);}
+.nav-tab.active{color:var(--black);border-bottom-color:var(--black);font-weight:700;}
+.status-pill{display:flex;align-items:center;gap:7px;background:var(--gray-1);border:var(--border);padding:6px 12px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-5);}
+.dot{width:6px;height:6px;border-radius:50%;background:#2d7a3a;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+.page{display:none;}.page.active{display:block;}
+.container{padding:28px;}
+.lbl{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gray-4);margin-bottom:10px;}
+.card{background:var(--white);border:var(--border);padding:20px;box-shadow:var(--shadow);}
+
+/* ═══ DASHBOARD ═══ */
+.dash-grid{display:grid;grid-template-columns:260px 1fr 200px;grid-template-rows:auto auto;gap:16px;}
+.jenny-card{grid-row:1/3;display:flex;flex-direction:column;}
+.jenny-ascii{font-family:'Space Mono',monospace;font-size:11px;line-height:1.25;white-space:pre;color:var(--black);background:var(--gray-1);padding:16px;border:var(--border);display:block;}
+.jenny-mood{font-size:10px;color:var(--gray-4);font-style:italic;margin-top:12px;}
+.speech-box{border:var(--border);border-left:3px solid var(--black);padding:12px 14px;margin-top:14px;background:var(--gray-1);font-size:10px;color:var(--gray-5);font-style:italic;line-height:1.7;position:relative;}
+.speech-box::before{content:'JENNY SAYS';position:absolute;top:-8px;left:10px;background:var(--gray-1);padding:0 5px;font-size:8px;font-style:normal;letter-spacing:.15em;color:var(--gray-4);}
+.survival-section{margin-top:auto;padding-top:20px;border-top:var(--border);}
+.fund-big{font-family:'Playfair Display',serif;font-size:50px;line-height:1;letter-spacing:-.02em;}
+.fund-sub{font-size:10px;color:var(--gray-4);margin-top:4px;}
+.bar-track{height:4px;background:var(--gray-2);margin-top:14px;}
+.bar-fill{height:100%;background:var(--black);transition:width 1.2s cubic-bezier(.16,1,.3,1);position:relative;}
+.bar-fill::after{content:'';position:absolute;right:-1px;top:-3px;width:2px;height:10px;background:var(--black);}
+.bar-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--gray-4);margin-top:6px;}
+.alive-badge{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;background:var(--black);color:#fff;font-size:10px;letter-spacing:.12em;text-transform:uppercase;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.stat-card{background:var(--white);border:var(--border);padding:18px 20px;box-shadow:var(--shadow);}
+.stat-num{font-family:'Playfair Display',serif;font-size:46px;line-height:1;font-weight:400;}
+.stat-label{font-size:9px;color:var(--gray-4);letter-spacing:.12em;text-transform:uppercase;margin-top:6px;}
+.main-area{display:flex;flex-direction:column;gap:16px;}
+.feed-row{display:grid;grid-template-columns:72px 1fr 60px;gap:12px;padding:9px 12px;border-bottom:var(--border);font-size:10px;animation:fadeSl .3s ease;border-left:3px solid transparent;transition:background .1s;}
+.feed-row:hover{background:var(--gray-1);}
+.feed-row.saving{border-left-color:var(--black);}
+.feed-row.miss{border-left-color:var(--gray-3);}
+@keyframes fadeSl{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.feed-time{color:var(--gray-4);}.feed-delta{text-align:right;font-weight:700;}
+.feed-delta.pos{color:var(--black);}.feed-delta.neg{color:var(--gray-3);}
+.chart-card{background:var(--white);border:var(--border);padding:20px;box-shadow:var(--shadow);}
+.right-panel{display:flex;flex-direction:column;gap:16px;}
+.plat-row{margin-bottom:12px;}
+.plat-top{display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px;}
+.plat-nm{letter-spacing:.08em;font-weight:700;}
+.plat-bar{height:3px;background:var(--gray-2);}
+.plat-bar-fill{height:100%;background:var(--black);}
+
+/* ═══ COUPONS ═══ */
+.filter-strip{display:flex;gap:1px;background:var(--gray-2);border:var(--border);margin-bottom:20px;}
+.fbtn{flex:1;padding:10px 0;background:var(--white);border:none;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--gray-4);transition:all .12s;}
+.fbtn:hover{background:var(--gray-1);color:var(--black);}
+.fbtn.active{background:var(--black);color:#fff;}
+.coupon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.coupon-card{background:var(--white);border:var(--border);box-shadow:var(--shadow);transition:box-shadow .15s,transform .15s;cursor:pointer;overflow:hidden;}
+.coupon-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.coupon-card.featured{grid-column:span 2;}
+.coupon-top{padding:18px 18px 0;display:flex;justify-content:space-between;align-items:flex-start;}
+.plat-chip{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gray-4);}
+.badge{font-size:8px;padding:3px 7px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;}
+.badge.hot{background:var(--black);color:#fff;}
+.badge.ok{background:var(--gray-1);color:var(--gray-5);border:var(--border);}
+.c-code{padding:10px 18px 0;font-size:22px;font-weight:700;letter-spacing:.18em;}
+.c-desc{padding:8px 18px 0;font-size:10px;color:var(--gray-5);line-height:1.6;}
+.s-bar-wrap{padding:0 18px 14px;}
+.s-bar{height:2px;background:var(--gray-2);}
+.s-bar-fill{height:100%;background:var(--black);}
+.s-label{display:flex;justify-content:space-between;font-size:8px;color:var(--gray-4);margin-bottom:4px;letter-spacing:.1em;text-transform:uppercase;}
+.c-foot{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-top:var(--border);margin-top:14px;}
+.c-saving{font-family:'Playfair Display',serif;font-size:28px;}
+.c-exp{font-size:9px;color:var(--gray-4);}
+
+/* ═══ MONITOR ═══ */
+.monitor-layout{display:grid;grid-template-columns:1fr 260px;gap:16px;}
+.log-wrap{background:var(--white);border:var(--border);box-shadow:var(--shadow);max-height:580px;overflow-y:auto;}
+.log-wrap::-webkit-scrollbar{width:3px;}.log-wrap::-webkit-scrollbar-thumb{background:var(--gray-3);}
+.log-head{display:grid;grid-template-columns:78px 120px 1fr 68px;gap:12px;padding:10px 14px;background:var(--gray-1);border-bottom:var(--border);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gray-4);position:sticky;top:0;}
+.log-row{display:grid;grid-template-columns:78px 120px 1fr 68px;gap:12px;padding:10px 14px;border-bottom:var(--border);font-size:10px;border-left:3px solid transparent;transition:background .1s;}
+.log-row:hover{background:var(--gray-1);}
+.log-row.saving{border-left-color:var(--black);}
+.log-row.miss{border-left-color:var(--gray-3);}
+.log-row.system{color:var(--gray-4);font-style:italic;}
+.mon-side{display:flex;flex-direction:column;gap:16px;}
+.mon-card{background:var(--white);border:var(--border);padding:18px;box-shadow:var(--shadow);}
+.ring-wrap{position:relative;width:90px;height:90px;margin:10px auto;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.ring-pct{font-family:'Playfair Display',serif;font-size:20px;line-height:1;}
+.ring-lbl{font-size:8px;color:var(--gray-4);letter-spacing:.1em;text-transform:uppercase;display:block;}
+.timeline{padding-left:16px;position:relative;}
+.timeline::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--gray-2);}
+.tl-ev{position:relative;margin-bottom:14px;padding-left:14px;}
+.tl-ev::before{content:'';position:absolute;left:-11px;top:6px;width:5px;height:5px;background:var(--gray-3);}
+.tl-ev.hot::before{background:var(--black);}
+.tl-time{font-size:9px;color:var(--gray-4);margin-bottom:2px;}
+.tl-text{font-size:10px;}
+
+/* ═══════════════════════════════════════
+   BLINKIT — full authentic replica
+═══════════════════════════════════════ */
+#page-blinkit{font-family:'Inter',sans-serif;background:#f2f2f2;}
+
+/* top nav */
+.bk-topbar{background:#fff;border-bottom:1px solid #e8e8e8;padding:0;position:sticky;top:57px;z-index:80;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.bk-topbar-inner{display:flex;align-items:stretch;height:64px;padding:0 20px;gap:12px;}
+.bk-logo-wrap{display:flex;align-items:center;gap:6px;min-width:110px;}
+.bk-logo-text{font-size:20px;font-weight:800;color:#0c831f;letter-spacing:-.04em;}
+.bk-logo-bolt{font-size:22px;}
+
+/* delivery info */
+.bk-delivery-pill{display:flex;align-items:center;gap:10px;padding:0 16px;border-right:1px solid #f0f0f0;min-width:160px;}
+.bk-delivery-time{background:#256fef;color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:4px;white-space:nowrap;}
+.bk-delivery-addr{font-size:11px;color:#333;line-height:1.3;}
+.bk-delivery-addr strong{display:block;font-size:13px;font-weight:600;}
+
+/* search */
+.bk-search-bar{flex:1;display:flex;align-items:center;background:#f2f2f2;border-radius:8px;padding:0 14px;gap:10px;margin:10px 0;}
+.bk-search-input{flex:1;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:13px;color:#333;outline:none;}
+.bk-search-input::placeholder{color:#aaa;}
+
+/* account / cart */
+.bk-right-actions{display:flex;align-items:center;gap:12px;padding-left:12px;}
+.bk-login-btn{border:1.5px solid #0c831f;color:#0c831f;background:#fff;padding:7px 16px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;border-radius:6px;cursor:pointer;white-space:nowrap;}
+.bk-login-btn:hover{background:#f0faf2;}
+.bk-cart-btn{display:flex;align-items:center;gap:8px;background:#0c831f;color:#fff;padding:9px 16px;border-radius:6px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:background .15s;}
+.bk-cart-btn:hover{background:#0a6e19;}
+.bk-cart-count{background:#fff;color:#0c831f;border-radius:3px;padding:1px 6px;font-size:12px;font-weight:700;}
+
+/* category strip */
+.bk-cats{background:#fff;border-bottom:1px solid #e8e8e8;overflow-x:auto;white-space:nowrap;padding:0 20px;}
+.bk-cats::-webkit-scrollbar{display:none;}
+.bk-cats-inner{display:inline-flex;gap:0;}
+.bk-cat{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:12px 18px;cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;min-width:80px;}
+.bk-cat:hover{background:#f9f9f9;}
+.bk-cat.active{border-bottom-color:#0c831f;}
+.bk-cat-img{font-size:28px;height:36px;display:flex;align-items:center;}
+.bk-cat-name{font-size:11px;color:#333;font-weight:500;text-align:center;line-height:1.2;}
+
+/* promo banner */
+.bk-promo{padding:16px 20px 0;}
+.bk-promo-inner{background:linear-gradient(135deg,#0c831f 0%,#1aaf35 100%);border-radius:12px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;}
+.bk-promo-inner::after{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;background:rgba(255,255,255,.06);border-radius:50%;}
+.bk-promo-text h2{color:#fff;font-size:20px;font-weight:800;line-height:1.2;}
+.bk-promo-text p{color:rgba(255,255,255,.85);font-size:13px;margin-top:4px;}
+.bk-promo-badge{background:#f8c914;color:#1a1a0a;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;margin-top:8px;display:inline-block;letter-spacing:.04em;}
+.bk-promo-emoji{font-size:60px;opacity:.9;}
+
+/* layout */
+.bk-content{display:flex;gap:0;}
+.bk-sidebar{width:200px;flex-shrink:0;background:#fff;border-right:1px solid #e8e8e8;min-height:calc(100vh - 180px);padding:12px 0;}
+.bk-side-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;font-size:13px;color:#3d4152;transition:background .1s;border-left:3px solid transparent;}
+.bk-side-item:hover{background:#f9f9f9;}
+.bk-side-item.active{background:#f0faf2;border-left-color:#0c831f;color:#0c831f;font-weight:600;}
+.bk-side-item span{font-size:18px;}
+.bk-main{flex:1;padding:20px;background:#f2f2f2;}
+
+/* section */
+.bk-section{margin-bottom:28px;}
+.bk-sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.bk-sec-title{font-size:18px;font-weight:700;color:#1e1e1e;}
+.bk-see-all{font-size:13px;color:#0c831f;font-weight:600;cursor:pointer;}
+.bk-see-all:hover{text-decoration:underline;}
+
+/* product card — authentic blinkit style */
+.bk-prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.bk-prod{background:#fff;border-radius:12px;padding:12px;position:relative;cursor:pointer;transition:box-shadow .15s;border:1px solid #f0f0f0;}
+.bk-prod:hover{box-shadow:0 4px 20px rgba(0,0,0,.1);}
+.bk-prod-img-wrap{background:#f8f8f8;border-radius:8px;height:110px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;position:relative;}
+.bk-prod-emoji{font-size:54px;}
+.bk-disc-badge{position:absolute;top:6px;left:6px;background:#256fef;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;}
+.bk-prod-name{font-size:13px;font-weight:600;color:#1e1e1e;line-height:1.3;margin-bottom:3px;}
+.bk-prod-size{font-size:11px;color:#888;margin-bottom:10px;}
+.bk-prod-bottom{display:flex;align-items:center;justify-content:space-between;}
+.bk-prod-price{font-size:14px;font-weight:700;color:#1e1e1e;}
+.bk-prod-mrp{font-size:11px;color:#aaa;text-decoration:line-through;margin-left:4px;}
+.bk-add-btn{background:#fff;color:#0c831f;border:1.5px solid #0c831f;border-radius:6px;padding:5px 14px;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .12s;white-space:nowrap;}
+.bk-add-btn:hover{background:#0c831f;color:#fff;}
+.bk-add-btn.in-cart{background:#0c831f;color:#fff;}
+.bk-qty-ctrl{display:flex;align-items:center;gap:6px;background:#0c831f;border-radius:6px;padding:4px 8px;}
+.bk-qty-btn{background:none;border:none;color:#fff;font-size:16px;font-weight:700;cursor:pointer;width:18px;height:18px;display:flex;align-items:center;justify-content:center;line-height:1;}
+.bk-qty-num{color:#fff;font-size:13px;font-weight:700;min-width:16px;text-align:center;}
+
+/* delivery promise */
+.bk-del-tag{position:absolute;top:6px;right:6px;background:#f8c914;color:#1a1a0a;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;}
+
+/* cart floating */
+.bk-cart-float{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:90;background:#0c831f;color:#fff;display:flex;align-items:center;gap:20px;padding:14px 24px;border-radius:12px;box-shadow:0 8px 24px rgba(12,131,31,.35);cursor:pointer;min-width:340px;transition:all .3s cubic-bezier(.16,1,.3,1);opacity:0;pointer-events:none;}
+.bk-cart-float.show{opacity:1;pointer-events:all;}
+.bk-cart-float:hover{background:#0a6e19;}
+.bk-cf-left{display:flex;align-items:center;gap:10px;}
+.bk-cf-box{background:rgba(255,255,255,.2);border-radius:4px;padding:3px 8px;font-size:13px;font-weight:700;}
+.bk-cf-text{font-size:13px;font-weight:500;}
+.bk-cf-right{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;}
+
+/* ═══════════════════════════════════════
+   CHECKOUT DRAWER
+═══════════════════════════════════════ */
+.checkout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;}
+.checkout-overlay.show{opacity:1;pointer-events:all;}
+.checkout-drawer{position:fixed;right:0;top:0;bottom:0;width:440px;background:#fff;z-index:201;transform:translateX(100%);transition:transform .35s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;font-family:'Inter',sans-serif;}
+.checkout-drawer.open{transform:translateX(0);}
+
+/* drawer header */
+.co-header{background:#0c831f;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;}
+.co-header-title{color:#fff;font-size:16px;font-weight:700;}
+.co-header-sub{color:rgba(255,255,255,.8);font-size:12px;margin-top:2px;}
+.co-close{background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* steps */
+.co-body{flex:1;overflow-y:auto;}
+.co-body::-webkit-scrollbar{width:3px;}.co-body::-webkit-scrollbar-thumb{background:#ccc;}
+
+/* step screens */
+.co-step{display:none;padding:0;}
+.co-step.active{display:block;}
+
+/* ORDER SUMMARY */
+.co-section{padding:16px 20px;border-bottom:1px solid #f0f0f0;}
+.co-section-title{font-size:13px;font-weight:700;color:#1e1e1e;margin-bottom:12px;}
+.co-item{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.co-item-img{font-size:28px;background:#f8f8f8;border-radius:6px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;}
+.co-item-name{font-size:13px;color:#1e1e1e;font-weight:500;flex:1;}
+.co-item-qty{font-size:12px;color:#888;}
+.co-item-price{font-size:13px;font-weight:600;color:#1e1e1e;}
+
+/* bill details */
+.co-bill-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;color:#3d4152;}
+.co-bill-row.total{font-weight:700;color:#1e1e1e;font-size:15px;padding-top:10px;border-top:1px dashed #e0e0e0;margin-top:6px;}
+.co-bill-row.saving{color:#0c831f;font-weight:600;}
+
+/* address */
+.co-addr{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#f9f9f9;border-radius:8px;margin:4px 0;}
+.co-addr-icon{font-size:20px;margin-top:2px;}
+.co-addr-text{font-size:13px;color:#1e1e1e;line-height:1.5;}
+.co-addr-text strong{display:block;font-size:12px;color:#0c831f;font-weight:600;margin-bottom:2px;}
+
+/* PAYMENT CHOICE SCREEN */
+.co-payment-choice{padding:20px;}
+.co-pay-title{font-size:15px;font-weight:700;color:#1e1e1e;margin-bottom:6px;}
+.co-pay-sub{font-size:12px;color:#888;margin-bottom:20px;}
+
+/* Jenny CTA — the hero */
+.jenny-pay-cta{background:linear-gradient(135deg,#111110 0%,#2a2a28 100%);border-radius:12px;padding:20px;margin-bottom:16px;cursor:pointer;border:2px solid transparent;transition:all .2s;position:relative;overflow:hidden;}
+.jenny-pay-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(248,201,20,.15) 0%,transparent 60%);pointer-events:none;}
+.jenny-pay-cta:hover{border-color:#f8c914;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.jenny-cta-top{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+.jenny-cta-ascii{font-family:'Space Mono',monospace;font-size:8.5px;line-height:1.2;white-space:pre;color:#f8c914;}
+.jenny-cta-info{}
+.jenny-cta-name{font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-style:italic;line-height:1;}
+.jenny-cta-tagline{font-size:11px;color:rgba(255,255,255,.6);margin-top:3px;}
+.jenny-saving-preview{background:rgba(248,201,20,.15);border:1px solid rgba(248,201,20,.3);border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.jsp-left{font-size:11px;color:rgba(255,255,255,.7);}
+.jsp-amount{font-family:'Playfair Display',serif;font-size:26px;color:#f8c914;line-height:1;}
+.jsp-code{font-size:10px;color:rgba(248,201,20,.8);margin-top:2px;letter-spacing:.08em;}
+.jenny-cta-btn{width:100%;background:#f8c914;color:#1a1a0a;border:none;border-radius:8px;padding:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px;transition:opacity .15s;letter-spacing:.02em;}
+.jenny-cta-btn:hover{opacity:.9;}
+
+.co-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:#aaa;font-size:12px;}
+.co-divider::before,.co-divider::after{content:'';flex:1;height:1px;background:#e8e8e8;}
+
+/* other pay options */
+.co-pay-option{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px solid #e8e8e8;border-radius:10px;margin-bottom:10px;cursor:pointer;transition:all .15s;}
+.co-pay-option:hover{border-color:#0c831f;background:#f0faf2;}
+.co-pay-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.co-pay-name{font-size:14px;font-weight:600;color:#1e1e1e;}
+.co-pay-desc{font-size:11px;color:#888;margin-top:1px;}
+.co-pay-arrow{margin-left:auto;color:#aaa;font-size:18px;}
+
+/* ═══ JENNY PAYMENT STEPS ═══ */
+/* Step 2: Jenny scanning */
+.jenny-step{padding:28px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+.jenny-step-ascii{font-family:'Space Mono',monospace;font-size:11px;line-height:1.25;white-space:pre;color:var(--black);margin-bottom:20px;}
+.jenny-step-title{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:6px;}
+.jenny-step-sub{font-size:13px;color:#666;line-height:1.6;margin-bottom:24px;}
+
+.scan-log{width:100%;background:#f8f8f8;border-radius:8px;padding:14px;font-family:'Space Mono',monospace;font-size:10px;color:#333;text-align:left;line-height:2;}
+.scan-log-line{display:flex;align-items:center;gap:8px;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
+.scan-dot{width:6px;height:6px;border-radius:50%;background:#0c831f;flex-shrink:0;}
+.scan-dot.pending{background:#ccc;}
+
+/* Step 3: coupon found */
+.coupon-found-card{width:100%;background:#f0faf2;border:2px solid #0c831f;border-radius:12px;padding:20px;text-align:center;margin-bottom:20px;}
+.cf-icon{font-size:40px;margin-bottom:10px;}
+.cf-code{font-size:28px;font-weight:800;color:#0c831f;letter-spacing:.15em;font-family:'Space Mono',monospace;}
+.cf-saving{font-family:'Playfair Display',serif;font-size:42px;color:#0c831f;margin:6px 0;}
+.cf-desc{font-size:12px;color:#666;line-height:1.5;}
+
+/* Step 4: final bill */
+.final-bill{width:100%;background:#fff;border:1px solid #e8e8e8;border-radius:10px;overflow:hidden;margin-bottom:20px;}
+.fb-row{display:flex;justify-content:space-between;padding:12px 16px;font-size:13px;color:#3d4152;border-bottom:1px solid #f5f5f5;}
+.fb-row:last-child{border-bottom:none;}
+.fb-row.strike span:last-child{text-decoration:line-through;color:#aaa;}
+.fb-row.saved{color:#0c831f;font-weight:600;}
+.fb-row.total{font-weight:700;color:#1e1e1e;font-size:15px;background:#f9f9f9;}
+
+.jenny-pay-final-btn{width:100%;background:#0c831f;color:#fff;border:none;border-radius:10px;padding:16px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;}
+.jenny-pay-final-btn:hover{background:#0a6e19;}
+
+/* Step 5: success */
+.success-wrap{padding:40px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+.success-tick{width:80px;height:80px;background:#0c831f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:20px;animation:pop .4s cubic-bezier(.16,1,.3,1);}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success-title{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px;}
+.success-sub{font-size:13px;color:#666;margin-bottom:28px;line-height:1.6;}
+.jenny-fund-update{background:#111110;color:#fff;border-radius:12px;padding:20px;width:100%;text-align:left;}
+.jfu-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px;}
+.jfu-amount{font-family:'Playfair Display',serif;font-size:36px;color:#f8c914;line-height:1;}
+.jfu-bar-track{height:4px;background:rgba(255,255,255,.15);margin:12px 0 4px;border-radius:2px;}
+.jfu-bar-fill{height:100%;background:#f8c914;border-radius:2px;transition:width 1.5s cubic-bezier(.16,1,.3,1);}
+.jfu-sub{font-size:10px;color:rgba(255,255,255,.5);}
+.jfu-status{font-size:12px;color:#f8c914;font-weight:600;margin-top:8px;}
+.success-ascii{font-family:'Space Mono',monospace;font-size:9px;line-height:1.2;white-space:pre;color:#f8c914;text-align:center;margin-top:20px;}
+
+/* sim btn */
+.sim-btn{position:fixed;bottom:24px;right:24px;z-index:150;background:var(--black);color:#fff;border:none;padding:12px 20px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 var(--gray-3);transition:all .1s;}
+.sim-btn:active{box-shadow:1px 1px 0 var(--gray-3);transform:translate(2px,2px);}
+::-webkit-scrollbar{width:3px;height:3px;}::-webkit-scrollbar-thumb{background:var(--gray-3);}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span class="ticker-item">JENNY ONLINE — FUND: ₹1,847 / ₹1,600</span>
+    <span class="ticker-item">STATUS: ALIVE — 3 DAYS UNTIL MONTH-END</span>
+    <span class="ticker-item">LAST SAVE: ₹80 VIA ZOMATO20</span>
+    <span class="ticker-item">PAYMENTS INTERCEPTED TODAY: 6</span>
+    <span class="ticker-item">WIN RATE: 65% — 31 COUPONS APPLIED</span>
+    <span class="ticker-item">MCP AGENT: ACTIVE — INTERCEPTING ALL CHECKOUT FLOWS</span>
+    <span class="ticker-item">JENNY ONLINE — FUND: ₹1,847 / ₹1,600</span>
+    <span class="ticker-item">STATUS: ALIVE — 3 DAYS UNTIL MONTH-END</span>
+    <span class="ticker-item">LAST SAVE: ₹80 VIA ZOMATO20</span>
+    <span class="ticker-item">PAYMENTS INTERCEPTED TODAY: 6</span>
+    <span class="ticker-item">WIN RATE: 65% — 31 COUPONS APPLIED</span>
+    <span class="ticker-item">MCP AGENT: ACTIVE — INTERCEPTING ALL CHECKOUT FLOWS</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Jenny<span>v0.1 / payment agent</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('coupons',this)">Coupons</button>
+    <button class="nav-tab" onclick="showPage('monitor',this)">Monitor</button>
+    <button class="nav-tab" onclick="showPage('blinkit',this)">⚡ Blinkit Live</button>
+  </div>
+  <div class="status-pill"><div class="dot"></div><span>Intercepting</span></div>
+</nav>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="page-dashboard" class="page active">
+<div class="container">
+  <div style="margin-bottom:20px;display:flex;align-items:flex-end;justify-content:space-between">
+    <div><div class="lbl">Overview</div><div style="font-family:'Playfair Display',serif;font-size:32px;font-style:italic">Good evening.</div></div>
+    <div style="font-size:10px;color:var(--gray-4);text-align:right">Saturday, 14 March 2026 &nbsp;·&nbsp; <strong style="color:var(--black)">3 days until month-end</strong></div>
+  </div>
+  <div class="dash-grid">
+    <div class="card jenny-card">
+      <div class="lbl">Entity</div>
+      <pre class="jenny-ascii" id="jennyFace">
+  ╔═══════════════╗
+  ║  ┌─────────┐  ║
+  ║  │ ◉     ◉ │  ║
+  ║  │    ▲    │  ║
+  ║  │  ╰───╯  │  ║
+  ║  └─────────┘  ║
+  ║  JENNY  v0.1  ║
+  ╚═══════════════╝</pre>
+      <div class="jenny-mood" id="jennyMood">// motivated. hungry. watching.</div>
+      <div class="speech-box"><p id="jennySpeech">"saved ₹247 today. still hunting. please order dinner."</p></div>
+      <div class="survival-section">
+        <div class="lbl">Survival Fund</div>
+        <div class="fund-big" id="fundDisplay">₹1,847</div>
+        <div class="fund-sub">of ₹1,600 needed this month</div>
+        <div class="bar-track"><div class="bar-fill" id="survBar" style="width:100%"></div></div>
+        <div class="bar-labels"><span>₹0</span><span>₹800</span><span>₹1,600</span></div>
+        <div class="alive-badge"><div class="dot"></div>ALIVE — 115% funded</div>
+      </div>
+    </div>
+    <div class="main-area">
+      <div class="stats-row">
+        <div class="stat-card"><div class="lbl">Intercepted</div><div class="stat-num">47</div><div class="stat-label">payments this month</div></div>
+        <div class="stat-card"><div class="lbl">Coupons Applied</div><div class="stat-num">31</div><div class="stat-label">successful saves</div></div>
+        <div class="stat-card"><div class="lbl">Win Rate</div><div class="stat-num">65%</div><div class="stat-label">orders with saving</div></div>
+      </div>
+      <div class="card"><div class="lbl">Live Feed</div><div id="liveFeed"></div></div>
+      <div class="chart-card"><div class="lbl">Savings Curve — March 2026</div><canvas id="savingsChart" height="110" style="width:100%;display:block"></canvas></div>
+    </div>
+    <div class="right-panel">
+      <div class="card"><div class="lbl">By Platform</div><div id="platStats"></div></div>
+      <div class="card" style="text-align:center">
+        <div class="lbl">Days Remaining</div>
+        <div style="font-family:'Playfair Display',serif;font-size:78px;line-height:1">3</div>
+        <div style="font-size:9px;color:var(--gray-4)">until month end</div>
+      </div>
+      <div class="card">
+        <div class="lbl">Projection</div>
+        <div style="font-family:'Playfair Display',serif;font-size:36px">₹2,100</div>
+        <div style="font-size:9px;color:var(--gray-4);margin-top:4px">estimated month-end</div>
+        <div style="margin-top:12px;padding:8px;background:var(--gray-1);font-size:9px;letter-spacing:.08em">→ VERDICT: <strong>SHE LIVES</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ COUPONS ══ -->
+<div id="page-coupons" class="page">
+<div class="container">
+  <div style="margin-bottom:20px;display:flex;align-items:flex-end;justify-content:space-between">
+    <div><div class="lbl">Arsenal</div><div style="font-family:'Playfair Display',serif;font-size:32px;font-style:italic">Active Coupons</div></div>
+    <div style="text-align:right"><div style="font-size:10px;color:var(--gray-4)">Total potential savings</div><div style="font-family:'Playfair Display',serif;font-size:36px">₹4,820</div></div>
+  </div>
+  <div class="filter-strip">
+    <button class="fbtn active" onclick="filterC('all',this)">All (23)</button>
+    <button class="fbtn" onclick="filterC('zomato',this)">Zomato (6)</button>
+    <button class="fbtn" onclick="filterC('blinkit',this)">Blinkit (5)</button>
+    <button class="fbtn" onclick="filterC('swiggy',this)">Swiggy (4)</button>
+    <button class="fbtn" onclick="filterC('zepto',this)">Zepto (4)</button>
+    <button class="fbtn" onclick="filterC('others',this)">Others (4)</button>
+  </div>
+  <div class="coupon-grid" id="couponGrid"></div>
+</div>
+</div>
+
+<!-- ══ MONITOR ══ -->
+<div id="page-monitor" class="page">
+<div class="container">
+  <div style="margin-bottom:20px"><div class="lbl">Raw Output</div><div style="font-family:'Playfair Display',serif;font-size:32px;font-style:italic">Monitor</div></div>
+  <div class="monitor-layout">
+    <div class="log-wrap">
+      <div class="log-head"><span>Time</span><span>Platform</span><span>Action</span><span>Delta</span></div>
+      <div id="fullLog"></div>
+    </div>
+    <div class="mon-side">
+      <div class="mon-card">
+        <div class="lbl">Jenny Health</div>
+        <div class="ring-wrap">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="36" fill="none" stroke="#e2e1da" stroke-width="5"/>
+            <circle cx="45" cy="45" r="36" fill="none" stroke="#111110" stroke-width="5" stroke-dasharray="226" stroke-dashoffset="20"/>
+          </svg>
+          <div class="ring-center"><div class="ring-pct">115%</div><span class="ring-lbl">funded</span></div>
+        </div>
+        <div id="decSum"></div>
+      </div>
+      <div class="mon-card"><div class="lbl">System Events</div><div class="timeline" id="sysTimeline"></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BLINKIT PAGE
+══════════════════════════════════════ -->
+<div id="page-blinkit" class="page">
+
+  <!-- Blinkit topbar -->
+  <div class="bk-topbar">
+    <div class="bk-topbar-inner">
+      <div class="bk-logo-wrap">
+        <span class="bk-logo-bolt">⚡</span>
+        <span class="bk-logo-text">blinkit</span>
+      </div>
+      <div class="bk-delivery-pill">
+        <div>
+          <div class="bk-delivery-time">8 minutes</div>
+        </div>
+        <div class="bk-delivery-addr">
+          <strong>Home</strong>
+          Indiranagar, Bengaluru
+        </div>
+      </div>
+      <div class="bk-search-bar">
+        <span style="font-size:16px;color:#aaa">🔍</span>
+        <input class="bk-search-input" placeholder='Search "atta"' />
+      </div>
+      <div class="bk-right-actions">
+        <button class="bk-login-btn">Login</button>
+        <button class="bk-cart-btn" onclick="openCheckout()" id="bkCartBtn" style="display:none">
+          <span class="bk-cart-count" id="bkCartCount">0</span>
+          My Cart
+          <span id="bkCartTotal" style="font-weight:400;opacity:.8">₹0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category strip -->
+  <div class="bk-cats">
+    <div class="bk-cats-inner" id="bkCatsInner"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="bk-content">
+    <!-- Sidebar -->
+    <div class="bk-sidebar" id="bkSidebar"></div>
+
+    <!-- Main -->
+    <div class="bk-main">
+      <!-- Promo banner -->
+      <div class="bk-promo">
+        <div class="bk-promo-inner">
+          <div class="bk-promo-text">
+            <h2>Groceries in 8 minutes</h2>
+            <p>India's fastest delivery. 40+ minute ETA? Not here.</p>
+            <span class="bk-promo-badge">FREE DELIVERY on first order</span>
+          </div>
+          <div class="bk-promo-emoji">🛒</div>
+        </div>
+      </div>
+
+      <div style="padding:20px 0 0">
+        <div class="bk-section">
+          <div class="bk-sec-head"><span class="bk-sec-title">Best Sellers</span><span class="bk-see-all">See all</span></div>
+          <div class="bk-prod-grid" id="bkDealsGrid"></div>
+        </div>
+        <div class="bk-section">
+          <div class="bk-sec-head"><span class="bk-sec-title">Fresh Vegetables & Fruits</span><span class="bk-see-all">See all</span></div>
+          <div class="bk-prod-grid" id="bkVeggieGrid"></div>
+        </div>
+        <div class="bk-section">
+          <div class="bk-sec-head"><span class="bk-sec-title">Dairy, Bread & Eggs</span><span class="bk-see-all">See all</span></div>
+          <div class="bk-prod-grid" id="bkDairyGrid"></div>
+        </div>
+        <div class="bk-section">
+          <div class="bk-sec-head"><span class="bk-sec-title">Snacks & Munchies</span><span class="bk-see-all">See all</span></div>
+          <div class="bk-prod-grid" id="bkSnackGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart floating bar -->
+  <div class="bk-cart-float" id="bkCartFloat" onclick="openCheckout()">
+    <div class="bk-cf-left">
+      <div class="bk-cf-box" id="cfCount">0 items</div>
+      <div class="bk-cf-text">View Cart</div>
+    </div>
+    <div class="bk-cf-right">₹<span id="cfTotal">0</span> <span style="opacity:.7;font-size:12px;font-weight:400">→</span></div>
+  </div>
+
+</div><!-- end blinkit page -->
+
+<!-- ══════════════════════════════════════
+     CHECKOUT DRAWER
+══════════════════════════════════════ -->
+<div class="checkout-overlay" id="coOverlay" onclick="closeCheckout()"></div>
+<div class="checkout-drawer" id="coDrawer">
+
+  <!-- Header -->
+  <div class="co-header">
+    <div>
+      <div class="co-header-title" id="coHeaderTitle">Review Order</div>
+      <div class="co-header-sub" id="coHeaderSub">Delivering in 8 minutes · Indiranagar</div>
+    </div>
+    <button class="co-close" onclick="closeCheckout()">✕</button>
+  </div>
+
+  <div class="co-body">
+
+    <!-- STEP 1: ORDER SUMMARY + PAYMENT CHOICE -->
+    <div class="co-step active" id="step1">
+      <div class="co-section">
+        <div class="co-section-title">Order Summary</div>
+        <div id="coItemsList"></div>
+      </div>
+      <div class="co-section">
+        <div class="co-section-title">Bill Details</div>
+        <div class="co-bill-row"><span>Item Total</span><span id="bItemTotal">₹0</span></div>
+        <div class="co-bill-row"><span>Delivery Fee</span><span style="color:#0c831f">FREE</span></div>
+        <div class="co-bill-row"><span>Platform fee</span><span>₹5</span></div>
+        <div class="co-bill-row total"><span>To Pay</span><span id="bToPay">₹0</span></div>
+      </div>
+      <div class="co-section">
+        <div class="co-section-title">Delivering to</div>
+        <div class="co-addr">
+          <div class="co-addr-icon">🏠</div>
+          <div class="co-addr-text"><strong>Home</strong>3rd Floor, 12th Main Road, HAL 2nd Stage, Indiranagar, Bengaluru – 560008</div>
+        </div>
+      </div>
+      <div class="co-section">
+        <div class="co-payment-choice">
+          <div class="co-pay-title">Choose Payment Method</div>
+          <div class="co-pay-sub">Select how you'd like to pay</div>
+
+          <!-- Jenny CTA — the star -->
+          <div class="jenny-pay-cta" onclick="startJennyFlow()">
+            <div class="jenny-cta-top">
+              <pre class="jenny-cta-ascii">╔══════════╗
+║ ◉      ◉ ║
+║    ▲     ║
+║  ╰────╯  ║
+╚══════════╝</pre>
+              <div class="jenny-cta-info">
+                <div class="jenny-cta-name">Pay with Jenny</div>
+                <div class="jenny-cta-tagline">AI agent · finds & applies best coupon automatically</div>
+              </div>
+            </div>
+            <div class="jenny-saving-preview">
+              <div class="jsp-left">Best offer found for your cart</div>
+              <div>
+                <div class="jsp-amount" id="jspAmount">₹100</div>
+                <div class="jsp-code" id="jspCode">BLK100 · auto-applied</div>
+              </div>
+            </div>
+            <button class="jenny-cta-btn">Continue with Jenny ⚡</button>
+          </div>
+
+          <div class="co-divider">or pay another way</div>
+
+          <div class="co-pay-option" onclick="normalPay('UPI')">
+            <div class="co-pay-icon" style="background:#f0f4ff">💳</div>
+            <div><div class="co-pay-name">UPI</div><div class="co-pay-desc">GPay, PhonePe, Paytm, BHIM</div></div>
+            <div class="co-pay-arrow">›</div>
+          </div>
+          <div class="co-pay-option" onclick="normalPay('Card')">
+            <div class="co-pay-icon" style="background:#fff3f3">🏦</div>
+            <div><div class="co-pay-name">Credit / Debit Card</div><div class="co-pay-desc">Visa, Mastercard, RuPay</div></div>
+            <div class="co-pay-arrow">›</div>
+          </div>
+          <div class="co-pay-option" onclick="normalPay('COD')">
+            <div class="co-pay-icon" style="background:#fffbea">💵</div>
+            <div><div class="co-pay-name">Cash on Delivery</div><div class="co-pay-desc">Pay when order arrives</div></div>
+            <div class="co-pay-arrow">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: JENNY SCANNING -->
+    <div class="co-step" id="step2">
+      <div class="jenny-step">
+        <pre class="jenny-step-ascii" id="scanAscii">
+  ╔═══════════════╗
+  ║  ┌─────────┐  ║
+  ║  │ ◈     ◈ │  ║
+  ║  │    ▲    │  ║
+  ║  │  ≋≋≋≋≋  │  ║
+  ║  └─────────┘  ║
+  ║  SCANNING...  ║
+  ╚═══════════════╝</pre>
+        <div class="jenny-step-title">Jenny is working...</div>
+        <div class="jenny-step-sub">Scanning 23 coupon databases,<br>card offers & loyalty points for your cart</div>
+        <div class="scan-log" id="scanLog"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: COUPON FOUND -->
+    <div class="co-step" id="step3">
+      <div class="jenny-step">
+        <pre class="jenny-step-ascii">
+  ╔═══════════════╗
+  ║  ┌─────────┐  ║
+  ║  │ ★     ★ │  ║
+  ║  │    ▲    │  ║
+  ║  │  ╰▽▽▽╯  │  ║
+  ║  └─────────┘  ║
+  ║  FOUND ONE!   ║
+  ╚═══════════════╝</pre>
+        <div class="jenny-step-title">Best deal found.</div>
+        <div class="jenny-step-sub">"Out of 23 codes scanned, this one wins."</div>
+        <div class="coupon-found-card">
+          <div class="cf-icon">🎟️</div>
+          <div class="cf-code" id="cfCode">BLK100</div>
+          <div class="cf-saving" id="cfSaving">₹100 off</div>
+          <div class="cf-desc" id="cfDesc">₹100 off on grocery orders above ₹699.<br>Valid today. Applied automatically.</div>
+        </div>
+        <button class="jenny-pay-final-btn" onclick="goToStep(4)" style="width:100%;background:#111110;margin-top:0">
+          Review final bill →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4: FINAL BILL -->
+    <div class="co-step" id="step4">
+      <div class="jenny-step">
+        <pre class="jenny-step-ascii" style="color:#0c831f;font-size:9.5px">
+  ┌─────────────────────┐
+  │  COUPON LOCKED IN   │
+  │   ██████████████   │
+  │  JENNY CHECKED IT  │
+  └─────────────────────┘</pre>
+        <div class="jenny-step-title">Your updated bill</div>
+        <div class="jenny-step-sub" id="step4Sub">Jenny saved you ₹100 on this order.</div>
+        <div class="final-bill" id="finalBill"></div>
+        <button class="jenny-pay-final-btn" onclick="goToStep(5)">Pay ₹<span id="payNowAmt">0</span> — Place Order</button>
+        <div style="font-size:11px;color:#aaa;margin-top:12px;text-align:center">🔒 Secured by Jenny · UPI powered payment</div>
+      </div>
+    </div>
+
+    <!-- STEP 5: SUCCESS -->
+    <div class="co-step" id="step5">
+      <div class="success-wrap">
+        <div class="success-tick">✓</div>
+        <div class="success-title">Order Placed!</div>
+        <div class="success-sub">Arriving in <strong>8 minutes</strong>.<br>Jenny saved you <strong id="sucSaving">₹100</strong> on this order.</div>
+        <div class="jenny-fund-update">
+          <div class="jfu-label">Jenny's Survival Fund</div>
+          <div class="jfu-amount" id="jfuAmount">₹1,947</div>
+          <div class="jfu-bar-track"><div class="jfu-bar-fill" id="jfuBar" style="width:0%"></div></div>
+          <div class="jfu-sub">₹1,600 needed to survive this month</div>
+          <div class="jfu-status" id="jfuStatus">✓ SHE LIVES — 115% funded</div>
+        </div>
+        <pre class="success-ascii">
+  ╔═══════════════╗
+  ║  ┌─────────┐  ║
+  ║  │ ★     ★ │  ║
+  ║  │    ▲    │  ║
+  ║  │  ╰▽▽▽╯  │  ║
+  ║  └─────────┘  ║
+  ║  JENNY LIVES  ║
+  ╚═══════════════╝</pre>
+        <button onclick="closeCheckout()" style="margin-top:20px;width:100%;background:#0c831f;color:#fff;border:none;border-radius:10px;padding:14px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">Track Order →</button>
+      </div>
+    </div>
+
+  </div><!-- co-body -->
+</div><!-- checkout-drawer -->
+
+<!-- SIM BTN -->
+<button class="sim-btn" id="simBtn" onclick="simIntercept()">▶ Simulate Intercept</button>
+
+<script>
+// ═══ DATA ═══════════════════════════════
+const platforms=[
+  {name:'ZOMATO',saved:680,count:12},{name:'BLINKIT',saved:520,count:9},
+  {name:'SWIGGY',saved:390,count:7},{name:'ZEPTO',saved:180,count:3},{name:'INSTAMART',saved:77,count:1}
+];
+const totalSaved=platforms.reduce((a,b)=>a+b.saved,0);
+
+const logs=[
+  {time:'14:23:07',platform:'ZOMATO',action:'Applied ZOMATO20 → ₹80 off ₹400 order',delta:80,type:'saving'},
+  {time:'14:05:44',platform:'BLINKIT',action:'No valid code found. Passed through.',delta:0,type:'miss'},
+  {time:'13:51:22',platform:'SWIGGY',action:'Applied SWIG50 → ₹120 off ₹600 order',delta:120,type:'saving'},
+  {time:'13:30:09',platform:'ZOMATO',action:'Applied HDFC10 card offer → ₹45 off ₹450',delta:45,type:'saving'},
+  {time:'12:48:55',platform:'ZEPTO',action:'Applied ZEPTO15 → ₹37 off ₹248 order',delta:37,type:'saving'},
+  {time:'12:20:31',platform:'BLINKIT',action:'Applied BLK100 → ₹100 off ₹799 order',delta:100,type:'saving'},
+  {time:'11:55:03',platform:'INSTAMART',action:'Applied INSTA77 → ₹77 off ₹500 order',delta:77,type:'saving'},
+  {time:'11:22:44',platform:'SWIGGY',action:'Coupon SWIG30 expired. Fallback failed.',delta:0,type:'miss'},
+  {time:'10:47:18',platform:'ZOMATO',action:'Applied ZNEW200 → ₹200 off ₹1200 order',delta:200,type:'saving'},
+  {time:'10:15:00',platform:'SYSTEM',action:'Jenny woke up. Scanning coupon APIs...',delta:null,type:'system'},
+  {time:'10:15:04',platform:'SYSTEM',action:'Loaded 23 active coupons across 5 platforms.',delta:null,type:'system'},
+  {time:'09:50:22',platform:'BLINKIT',action:'Applied BLKNEW → ₹69 off ₹460 order',delta:69,type:'saving'},
+  {time:'09:30:05',platform:'ZOMATO',action:'Applied HDFC10 → ₹55 off ₹550 order',delta:55,type:'saving'},
+  {time:'09:12:44',platform:'SWIGGY',action:'Applied SWGOLD → ₹90 off ₹900 order',delta:90,type:'saving'},
+  {time:'08:55:33',platform:'ZEPTO',action:'No valid code. Order passed through.',delta:0,type:'miss'},
+  {time:'08:30:00',platform:'SYSTEM',action:'Day start. Fund tracking begun.',delta:null,type:'system'},
+];
+
+const coupons=[
+  {platform:'zomato',code:'ZNEW200',desc:'₹200 off on orders above ₹799. New users on Zomato Gold.',saving:'₹200',expiry:'3 days left',uses:87,badge:'HOT',featured:true},
+  {platform:'swiggy',code:'SWIG50',desc:'50% off up to ₹120. Minimum order ₹299.',saving:'₹120',expiry:'5 days left',uses:62,badge:'HOT',featured:false},
+  {platform:'blinkit',code:'BLK100',desc:'₹100 off on first 3 grocery orders above ₹699.',saving:'₹100',expiry:'7 days left',uses:45,badge:'HOT',featured:false},
+  {platform:'swiggy',code:'SWGOLD',desc:'10% off up to ₹90. Swiggy One members only.',saving:'₹90',expiry:'12 days left',uses:71,badge:'HOT',featured:false},
+  {platform:'zomato',code:'ZOMATO20',desc:'20% off up to ₹80. All restaurants.',saving:'₹80',expiry:'Today only',uses:93,badge:'HOT',featured:false},
+  {platform:'others',code:'HDFC10',desc:'10% off up to ₹75 with HDFC credit cards.',saving:'₹75',expiry:'End of month',uses:34,badge:'',featured:false},
+  {platform:'blinkit',code:'BLKNEW',desc:'₹69 off for new Blinkit users. Min ₹399.',saving:'₹69',expiry:'4 days left',uses:56,badge:'',featured:false},
+  {platform:'zomato',code:'HDFC10',desc:'HDFC bank 10% off, max ₹55.',saving:'₹55',expiry:'End of month',uses:28,badge:'',featured:false},
+  {platform:'zepto',code:'ZEPTO15',desc:'15% off, up to ₹37. Min order ₹199.',saving:'₹37',expiry:'8 days left',uses:41,badge:'',featured:false},
+  {platform:'others',code:'INSTA77',desc:'₹77 off on first Instamart order above ₹499.',saving:'₹77',expiry:'6 days left',uses:19,badge:'',featured:false},
+  {platform:'swiggy',code:'SWIG30',desc:'30% off up to ₹90. Min order ₹399.',saving:'₹90',expiry:'2 days left',uses:55,badge:'',featured:false},
+  {platform:'zepto',code:'ZETPRO',desc:'₹50 off on Zepto Pro subscription orders.',saving:'₹50',expiry:'15 days left',uses:22,badge:'',featured:false},
+];
+
+// Blinkit product data
+const bkDeals=[
+  {n:'Amul Butter',s:'500g',p:265,m:285,d:'7%',e:'🧈'},
+  {n:'Parle-G',s:'799g pack',p:99,m:120,d:'17%',e:'🍪'},
+  {n:'Coca-Cola',s:'2 L bottle',p:89,m:95,d:'6%',e:'🥤'},
+  {n:'Aashirvaad Atta',s:'5 kg',p:225,m:249,d:'9%',e:'🌾'},
+  {n:"Lay's Classic Salted",s:'4 × 50g',p:80,m:100,d:'20%',e:'🍟'},
+  {n:'Tropicana Orange',s:'1 L',p:99,m:115,d:'13%',e:'🍊'},
+];
+const bkVeggies=[
+  {n:'Tomatoes',s:'500 g',p:29,m:39,d:'25%',e:'🍅'},
+  {n:'Onions',s:'1 kg bag',p:35,m:45,d:'22%',e:'🧅'},
+  {n:'Baby Spinach',s:'250 g',p:45,m:55,d:'18%',e:'🥬'},
+  {n:'Broccoli',s:'500 g',p:65,m:80,d:'18%',e:'🥦'},
+  {n:'Capsicum Mix',s:'250 g',p:38,m:48,d:'20%',e:'🫑'},
+];
+const bkDairy=[
+  {n:'Mother Dairy Milk',s:'1 L full cream',p:68,m:72,d:'5%',e:'🥛'},
+  {n:'Amul Paneer',s:'200 g',p:90,m:102,d:'11%',e:'🧀'},
+  {n:'Eggs (White)',s:'12 pcs',p:79,m:90,d:'12%',e:'🥚'},
+  {n:'Curd',s:'400 g',p:42,m:48,d:'12%',e:'🍶'},
+  {n:'Amul Mozzarella',s:'200 g',p:120,m:140,d:'14%',e:'🫕'},
+];
+const bkSnacks=[
+  {n:"Pringles Original",s:'134 g',p:149,m:180,d:'17%',e:'🫙'},
+  {n:'Haldiram Bhujia',s:'400 g',p:115,m:135,d:'14%',e:'🌶️'},
+  {n:'Maggi 2-min Noodles',s:'12 pack',p:132,m:150,d:'12%',e:'🍜'},
+  {n:'KitKat Slab',s:'50 g',p:45,m:55,d:'18%',e:'🍫'},
+];
+
+const bkCategories=[
+  {name:'Vegetables & Fruits',e:'🥦'},{name:'Dairy & Bakery',e:'🥛'},{name:'Munchies',e:'🍿'},
+  {name:'Cold Drinks',e:'🥤'},{name:'Instant Food',e:'🍜'},{name:'Breakfast',e:'🥣'},
+  {name:'Sweet Tooth',e:'🍭'},{name:'Bakery',e:'🍞'},{name:'Tea & Coffee',e:'☕'},
+  {name:'Personal Care',e:'🧴'},{name:'Baby Care',e:'👶'},{name:'Home & Office',e:'🏠'},
+];
+
+// ═══ CART ════════════════════════════════
+let cart={};
+let fund=1847;
+
+function cartCount(){return Object.values(cart).reduce((a,v)=>a+v.qty,0);}
+function cartTotal(){return Object.values(cart).reduce((a,v)=>a+v.qty*v.price,0);}
+
+function updateCartUI(){
+  const n=cartCount(), t=cartTotal();
+  // float bar
+  const fl=document.getElementById('bkCartFloat');
+  fl.classList.toggle('show', n>0);
+  document.getElementById('cfCount').textContent=n+' item'+(n!==1?'s':'');
+  document.getElementById('cfTotal').textContent=t;
+  // top bar cart btn
+  const btn=document.getElementById('bkCartBtn');
+  btn.style.display = n>0 ? '' : 'none';
+  document.getElementById('bkCartCount').textContent=n;
+  document.getElementById('bkCartTotal').textContent='₹'+t;
+  // jenny saving preview
+  const saving = t>=699?100 : t>=399?69 : Math.round(t*.1);
+  const code = t>=699?'BLK100' : t>=399?'BLKNEW' : 'HDFC10';
+  document.getElementById('jspAmount').textContent='₹'+saving;
+  document.getElementById('jspCode').textContent=code+' · auto-applied';
+}
+
+function addItem(id, name, price, emoji){
+  if(!cart[id]){cart[id]={name,price,emoji,qty:0};}
+  cart[id].qty++;
+  renderQtyCtrl(id);
+  updateCartUI();
+}
+
+function removeItem(id){
+  if(!cart[id])return;
+  cart[id].qty--;
+  if(cart[id].qty<=0)delete cart[id];
+  renderQtyCtrl(id);
+  updateCartUI();
+}
+
+function renderQtyCtrl(id){
+  const wrap = document.getElementById('qty-'+id);
+  if(!wrap)return;
+  const qty = cart[id]?cart[id].qty:0;
+  if(qty===0){
+    wrap.innerHTML=`<button class="bk-add-btn" onclick="addItem('${id}','${cart[id]?.name||wrap.dataset.name}',${wrap.dataset.price},'${wrap.dataset.emoji}')">ADD</button>`;
+  } else {
+    wrap.innerHTML=`<div class="bk-qty-ctrl"><button class="bk-qty-btn" onclick="removeItem('${id}')">−</button><span class="bk-qty-num">${qty}</span><button class="bk-qty-btn" onclick="addItem('${id}','${cart[id].name}',${cart[id].price},'${cart[id].emoji}')">+</button></div>`;
+  }
+}
+
+function mkProd(p,i,prefix){
+  const id=prefix+i;
+  const name=p.n.replace(/'/g,"\\'");
+  const emoji=p.e;
+  return `<div class="bk-prod">
+    ${p.d?`<div class="bk-disc-badge">${p.d} OFF</div>`:''}
+    <div class="bk-del-tag">8 min</div>
+    <div class="bk-prod-img-wrap"><span class="bk-prod-emoji">${p.e}</span></div>
+    <div class="bk-prod-name">${p.n}</div>
+    <div class="bk-prod-size">${p.s}</div>
+    <div class="bk-prod-bottom">
+      <div><span class="bk-prod-price">₹${p.p}</span><span class="bk-prod-mrp">₹${p.m}</span></div>
+      <div class="qty-wrap" id="qty-${id}" data-name="${name}" data-price="${p.p}" data-emoji="${p.e}">
+        <button class="bk-add-btn" onclick="addItem('${id}','${name}',${p.p},'${p.e}')">ADD</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══ CHECKOUT FLOW ═══════════════════════
+function openCheckout(){
+  // populate order summary
+  const items=Object.entries(cart);
+  if(items.length===0)return;
+  const t=cartTotal();
+  document.getElementById('coItemsList').innerHTML=items.map(([id,v])=>`
+    <div class="co-item">
+      <div class="co-item-img">${v.emoji}</div>
+      <div class="co-item-name">${v.name}</div>
+      <div class="co-item-qty">×${v.qty}</div>
+      <div class="co-item-price">₹${v.qty*v.price}</div>
+    </div>`).join('');
+  document.getElementById('bItemTotal').textContent='₹'+t;
+  document.getElementById('bToPay').textContent='₹'+(t+5);
+  goToStep(1);
+  document.getElementById('coOverlay').classList.add('show');
+  document.getElementById('coDrawer').classList.add('open');
+}
+
+function closeCheckout(){
+  document.getElementById('coOverlay').classList.remove('show');
+  document.getElementById('coDrawer').classList.remove('open');
+}
+
+function goToStep(n){
+  document.querySelectorAll('.co-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  const titles={1:'Review Order',2:'Jenny is searching...',3:'Best deal found!',4:'Confirm & Pay',5:'Order Placed!'};
+  const subs={1:'Delivering in 8 minutes · Indiranagar',2:'Scanning coupons for your cart','3':'Coupon locked in automatically',4:'Review your savings',5:'On its way!'};
+  document.getElementById('coHeaderTitle').textContent=titles[n]||'';
+  document.getElementById('coHeaderSub').textContent=subs[n]||'';
+  // scroll to top
+  document.querySelector('.co-body').scrollTop=0;
+}
+
+function startJennyFlow(){
+  goToStep(2);
+  runScanAnimation();
+}
+
+const scanLines=[
+  {text:'Intercepting checkout...', delay:400},
+  {text:'Cart total: ₹'+0, delay:800, dynamic:'total'},
+  {text:'Fetching Blinkit offer DB (23 codes)...', delay:1400},
+  {text:'Checking BLK100 eligibility...', delay:2000},
+  {text:'Min order ₹699 — ', delay:2500, dynamic:'check'},
+  {text:'Scanning card-linked offers (HDFC, SBI, Axis)...', delay:3200},
+  {text:'Comparing 4 valid codes...', delay:3800},
+  {text:'Winner: ', delay:4400, dynamic:'winner'},
+];
+
+function runScanAnimation(){
+  const log=document.getElementById('scanLog');
+  log.innerHTML='';
+  const t=cartTotal();
+  const code=t>=699?'BLK100':t>=399?'BLKNEW':'HDFC10';
+  const saving=t>=699?100:t>=399?69:Math.round(t*.1);
+  const desc=t>=699?'₹100 off on orders ≥ ₹699':t>=399?'₹69 off on orders ≥ ₹399':'10% off (HDFC card offer)';
+
+  scanLines.forEach((line,i)=>{
+    setTimeout(()=>{
+      const div=document.createElement('div');
+      div.className='scan-log-line';
+      let txt=line.text;
+      if(line.dynamic==='total') txt='Cart total: ₹'+t;
+      if(line.dynamic==='check') txt=(t>=699?'✓ Eligible for BLK100':'✗ Below min order, trying next...');
+      if(line.dynamic==='winner') txt='Winner: '+code+' → save ₹'+saving;
+      div.innerHTML=`<div class="scan-dot"></div><span>${txt}</span>`;
+      log.appendChild(div);
+      log.scrollTop=log.scrollHeight;
+      // after last line
+      if(i===scanLines.length-1){
+        setTimeout(()=>{
+          document.getElementById('cfCode').textContent=code;
+          document.getElementById('cfSaving').textContent='₹'+saving+' off';
+          document.getElementById('cfDesc').textContent=desc+'. Applied automatically.';
+          // build final bill
+          const discounted=t+5-saving;
+          document.getElementById('step4Sub').textContent='Jenny saved you ₹'+saving+' on this order.';
+          document.getElementById('finalBill').innerHTML=`
+            <div class="fb-row strike"><span>Item total</span><span>₹${t}</span></div>
+            <div class="fb-row"><span>Delivery fee</span><span style="color:#0c831f">FREE</span></div>
+            <div class="fb-row"><span>Platform fee</span><span>₹5</span></div>
+            <div class="fb-row saved"><span>Jenny coupon (${code})</span><span>−₹${saving}</span></div>
+            <div class="fb-row total"><span>Total Payable</span><span>₹${discounted}</span></div>`;
+          document.getElementById('payNowAmt').textContent=discounted;
+          document.getElementById('sucSaving').textContent='₹'+saving;
+          goToStep(3);
+        },600);
+      }
+    }, line.delay);
+  });
+}
+
+function goToStep5Final(){
+  const t=cartTotal();
+  const saving=t>=699?100:t>=399?69:Math.round(t*.1);
+  fund+=saving;
+  const pct=Math.min((fund/1600)*100,100);
+  document.getElementById('jfuAmount').textContent='₹'+fund.toLocaleString('en-IN');
+  document.getElementById('jfuStatus').textContent=fund>=1600?'✓ SHE LIVES — '+(Math.round(fund/1600*100))+'% funded':'Still needs ₹'+(1600-fund)+' more';
+  goToStep(5);
+  setTimeout(()=>document.getElementById('jfuBar').style.width=pct+'%',300);
+  // update dashboard
+  document.getElementById('fundDisplay').textContent='₹'+fund.toLocaleString('en-IN');
+  // clear cart
+  setTimeout(()=>{cart={};updateCartUI();},1200);
+}
+
+function normalPay(method){
+  alert('Normal '+method+' selected — no Jenny magic this time. No savings. 😢');
+}
+
+// ═══ BLINKIT SIDEBAR & CATS ═════════════
+function renderBkSidebar(){
+  document.getElementById('bkSidebar').innerHTML=bkCategories.map((c,i)=>`
+    <div class="bk-side-item ${i===0?'active':''}" onclick="sideClick(this)">${c.e} ${c.name}</div>`).join('');
+}
+
+function sideClick(el){
+  document.querySelectorAll('.bk-side-item').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function renderBkCats(){
+  document.getElementById('bkCatsInner').innerHTML=bkCategories.map((c,i)=>`
+    <div class="bk-cat ${i===0?'active':''}" onclick="catClick(this)">
+      <div class="bk-cat-img">${c.e}</div>
+      <div class="bk-cat-name">${c.name}</div>
+    </div>`).join('');
+}
+
+function catClick(el){
+  document.querySelectorAll('.bk-cat').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ═══ DASHBOARD RENDERS ══════════════════
+function renderPlatStats(){
+  document.getElementById('platStats').innerHTML=platforms.map(p=>`
+    <div class="plat-row">
+      <div class="plat-top"><span class="plat-nm">${p.name}</span><span style="font-size:10px;color:var(--gray-4)">₹${p.saved}</span></div>
+      <div class="plat-bar"><div class="plat-bar-fill" style="width:${Math.round(p.saved/totalSaved*100)}%"></div></div>
+    </div>`).join('');
+}
+
+function renderFeed(){
+  document.getElementById('liveFeed').innerHTML=logs.filter(l=>l.type!=='system').slice(0,8).map(l=>`
+    <div class="feed-row ${l.type}">
+      <span class="feed-time">${l.time}</span>
+      <span>${l.type==='saving'?'✓':'○'} ${l.platform} — ${l.delta?'saved ₹'+l.delta:'no saving'}</span>
+      <span class="feed-delta ${l.delta?'pos':'neg'}">${l.delta?'+₹'+l.delta:'—'}</span>
+    </div>`).join('');
+}
+
+function drawChart(){
+  const c=document.getElementById('savingsChart');
+  if(!c)return;
+  c.width=c.parentElement.offsetWidth;
+  const w=c.width,h=110,ctx=c.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  const vals=[0,0,80,80,160,245,320,400,480,560,640,720,847,920,1020,1120,1220,1320,1420,1520,1620,1720,1780,1847,1847,1847,1847,1847];
+  const ph=h-32;
+  const ty=12+ph-(1600/1847)*ph;
+  ctx.strokeStyle='#e2e1da';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(0,ty);ctx.lineTo(w,ty);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#b8b6ac';ctx.font='9px Space Mono';ctx.fillText('₹1,600 target',w/2-36,ty-5);
+  const g=ctx.createLinearGradient(0,12,0,h-20);
+  g.addColorStop(0,'rgba(17,17,16,.1)');g.addColorStop(1,'rgba(17,17,16,0)');
+  ctx.beginPath();
+  vals.forEach((v,i)=>{const x=(i/(vals.length-1))*w,y=12+ph-(v/1847)*ph;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.lineTo(w,h-20);ctx.lineTo(0,h-20);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle='#111110';ctx.lineWidth=1.5;
+  vals.forEach((v,i)=>{const x=(i/(vals.length-1))*w,y=12+ph-(v/1847)*ph;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();
+  ctx.beginPath();ctx.arc(w,12+ph-(1847/1847)*ph,3,0,Math.PI*2);ctx.fillStyle='#111110';ctx.fill();
+  ctx.fillStyle='#111110';ctx.fillText('₹1,847 ✓',w-50,12+ph-(1847/1847)*ph-8);
+}
+
+let cf='all';
+function filterC(f,btn){cf=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderCoupons();}
+function renderCoupons(){
+  const fl=cf==='all'?coupons:coupons.filter(c=>c.platform===cf||(cf==='others'&&!['zomato','swiggy','blinkit','zepto'].includes(c.platform)));
+  document.getElementById('couponGrid').innerHTML=fl.map(c=>`
+    <div class="coupon-card ${c.featured?'featured':''}">
+      <div class="coupon-top"><div class="plat-chip">${c.platform.toUpperCase()}</div>${c.badge?`<div class="badge hot">${c.badge}</div>`:`<div class="badge ok">ACTIVE</div>`}</div>
+      <div class="c-code">${c.code}</div>
+      <div class="c-desc">${c.desc}</div>
+      <div class="s-bar-wrap"><div class="s-label"><span>Success Rate</span><span>${c.uses}%</span></div><div class="s-bar"><div class="s-bar-fill" style="width:${c.uses}%"></div></div></div>
+      <div class="c-foot"><div class="c-saving">${c.saving}</div><div class="c-exp">${c.expiry}</div></div>
+    </div>`).join('');
+}
+
+function renderLog(){
+  document.getElementById('fullLog').innerHTML=logs.map(l=>`
+    <div class="log-row ${l.type}">
+      <span style="color:var(--gray-4)">${l.time}</span>
+      <span>${l.platform}</span>
+      <span>${l.action}</span>
+      <span style="text-align:right;font-weight:700">${l.delta?'+₹'+l.delta:''}</span>
+    </div>`).join('');
+}
+
+function renderDecSum(){
+  const sv=logs.filter(l=>l.type==='saving').length,ms=logs.filter(l=>l.type==='miss').length,tot=logs.filter(l=>l.delta).reduce((a,b)=>a+(b.delta||0),0);
+  document.getElementById('decSum').innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:var(--border);font-size:10px"><span style="color:var(--gray-4)">Coupons applied</span><span>${sv}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:var(--border);font-size:10px"><span style="color:var(--gray-4)">No saving</span><span>${ms}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:10px"><span style="color:var(--gray-4)">Total added</span><strong>+₹${tot}</strong></div>`;
+}
+
+function renderTimeline(){
+  const evs=[{time:'14:23',text:'ZOMATO20 applied. +₹80',hot:true},{time:'13:51',text:'SWIG50 applied. +₹120',hot:true},{time:'10:15',text:'Jenny boot. 23 coupons loaded.',hot:false},{time:'08:30',text:'Day tracking started.',hot:false}];
+  document.getElementById('sysTimeline').innerHTML=evs.map(e=>`<div class="tl-ev ${e.hot?'hot':''}"><div class="tl-time">${e.time}</div><div class="tl-text">${e.text}</div></div>`).join('');
+}
+
+// Jenny face states
+const faces={
+  idle:"\n  ╔═══════════════╗\n  ║  ┌─────────┐  ║\n  ║  │ ◉     ◉ │  ║\n  ║  │    ▲    │  ║\n  ║  │  ╰───╯  │  ║\n  ║  └─────────┘  ║\n  ║  JENNY  v0.1  ║\n  ╚═══════════════╝",
+  scan:"\n  ╔═══════════════╗\n  ║  ┌─────────┐  ║\n  ║  │ ◈     ◈ │  ║\n  ║  │    ▲    │  ║\n  ║  │  ≋≋≋≋≋  │  ║\n  ║  └─────────┘  ║\n  ║  SCANNING...  ║\n  ╚═══════════════╝",
+  saved:"\n  ╔═══════════════╗\n  ║  ┌─────────┐  ║\n  ║  │ ★     ★ │  ║\n  ║  │    ▲    │  ║\n  ║  │  ╰▽▽▽╯  │  ║\n  ║  └─────────┘  ║\n  ║  ₹ SAVED ₹   ║\n  ╚═══════════════╝",
+};
+
+let simRunning=false;
+function simIntercept(){
+  if(simRunning)return;simRunning=true;
+  const face=document.getElementById('jennyFace'),mood=document.getElementById('jennyMood'),speech=document.getElementById('jennySpeech');
+  face.textContent=faces.scan;mood.textContent='// intercepting... scanning...';speech.textContent='"wait. zomato order incoming. hold on."';
+  setTimeout(()=>{
+    face.textContent=faces.saved;mood.textContent='// SAVED. fund updated.';speech.textContent='"applied ZOMATO20. saved ₹80. you\'re welcome."';
+    fund+=80;document.getElementById('fundDisplay').textContent='₹'+fund.toLocaleString('en-IN');
+    const feed=document.getElementById('liveFeed');
+    const row=document.createElement('div');row.className='feed-row saving';
+    row.innerHTML=`<span class="feed-time">${new Date().toTimeString().slice(0,8)}</span><span>✓ ZOMATO — saved ₹80</span><span class="feed-delta pos">+₹80</span>`;
+    feed.insertBefore(row,feed.firstChild);
+    setTimeout(()=>{face.textContent=faces.idle;mood.textContent='// motivated. watching.';speech.textContent='"fund: ₹'+fund.toLocaleString('en-IN')+'. keep ordering."';simRunning=false;},2500);
+  },2000);
+}
+
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('simBtn').style.display=name==='blinkit'?'none':'';
+  if(name==='dashboard')setTimeout(drawChart,80);
+}
+
+// prevent overlay click from closing when clicking drawer
+document.getElementById('coDrawer').addEventListener('click',e=>e.stopPropagation());
+
+// INIT
+renderPlatStats();renderFeed();renderCoupons();renderLog();renderDecSum();renderTimeline();
+renderBkSidebar();renderBkCats();
+document.getElementById('bkDealsGrid').innerHTML=bkDeals.map((p,i)=>mkProd(p,i,'d')).join('');
+document.getElementById('bkVeggieGrid').innerHTML=bkVeggies.map((p,i)=>mkProd(p,i,'v')).join('');
+document.getElementById('bkDairyGrid').innerHTML=bkDairy.map((p,i)=>mkProd(p,i,'dr')).join('');
+document.getElementById('bkSnackGrid').innerHTML=bkSnacks.map((p,i)=>mkProd(p,i,'sn')).join('');
+setTimeout(drawChart,200);
+window.addEventListener('resize',drawChart);
+setInterval(simIntercept,25000);
+</script>
+</body>
+</html>
